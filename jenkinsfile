@@ -1,5 +1,4 @@
-#Jenkinsfile is included for creating jenkins to create and push DOcker image to Docker Hub
-
+#Jenkinsfile is included for creating jenkins to create and push DOcker image to Docker Hu
 pipeline {
     agent any
     tools {
@@ -75,9 +74,68 @@ pipeline {
                 '''
             }
         }
-        stage ('trivy') {
-        steps {
-        
+        stage('Buid-Images') {
+            steps {
+                sh '''
+                docker build -t frontendimage:v1   services/frontend
+                docker build -t shippingimage:v1   services/shipping-service
+                docker build -t paymentimage:v1    services/payment-service
+                docker build -t orderimage:v1      services/order-service
+                docker build -t inventoryimage:v1  services/inventory-service
+                docker build -t cartimage:v1       services/cart-service
+                docker build -t catalogimage:v1    services/catalog-service
+                docker build -t loadimage:v1       services/load-generator
+                docker build -t apigatewayimage:v1 services/api-gateway
+                '''
+            }
+        }
+
+        stage('trivy') {
+            steps {
+                sh '''
+                trivy image frontendimage:v1   >> .frontendtxt
+                trivy image shippingimage:v1   >> .shippingtxt
+                trivy image paymentimage:v1    >> .paymenttxt
+                trivy image orderimage:v1      >> .ordertxt
+                trivy image inventoryimage:v1  >> .inventorytxt
+                trivy image cartimage:v1       >> .carttxt
+                trivy image catalogimage:v1    >> .catalogtxt
+                trivy image loadimage:v1       >> .loadtxt
+                trivy image apigatewayimage:v1 >> .apitxt
+                '''
+            }
+        }
+
+        stage('Tag-Push-Regestry') {
+            steps {
+                withDockerRegistry(credentialsId: 'dockerhub') {
+                    sh '''
+                    docker tag apigatewayimage:v1 pushpanjalidudi/musicrepo:api
+                    docker tag loadimage:v1       pushpanjalidudi/musicrepo:load
+                    docker tag cartimage:v1       pushpanjalidudi/musicrepo:cart
+                    docker tag catalogimage:v1    pushpanjalidudi/musicrepo:catalog
+                    docker tag inventoryimage:v1  pushpanjalidudi/musicrepo:inventory
+                    docker tag paymentimage:v1    pushpanjalidudi/musicrepo:payment
+                    docker tag orderimage:v1      pushpanjalidudi/musicrepo:order
+                    docker tag shippingimage:v1   pushpanjalidudi/musicrepo:shipping
+                    docker tag frontendimage:v1   pushpanjalidudi/musicrepo:frontend
+                    docker push pushpanjalidudi/musicrepo:api
+                    docker push pushpanjalidudi/musicrepo:cart
+                    docker push pushpanjalidudi/musicrepo:catalog
+                    docker push pushpanjalidudi/musicrepo:payment
+                    docker push pushpanjalidudi/musicrepo:order
+                    docker push pushpanjalidudi/musicrepo:frontend
+                    docker push pushpanjalidudi/musicrepo:load
+                    docker push pushpanjalidudi/musicrepo:inventory
+                    docker push pushpanjalidudi/musicrepo:shipping
+                    '''
+                }
+            }
+        }
+        stage("Deploy"){
+            steps{
+                sh "docker stack deploy murali --compose-file=compose.yml"
+            }
+        }
     }
 }
-
