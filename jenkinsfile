@@ -1,43 +1,83 @@
 #Jenkinsfile is included for creating jenkins to create and push DOcker image to Docker Hub
 
-
 pipeline {
     agent any
+    tools {
+        maven 'mymaven'
+    }
+
     stages {
-        stage('Checks Out') {
+        stage('checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/Vinaikumarp/music-store.git'
+                git branch: 'main', url: 'https://github.com/pushpanjali-1212/music-store.git'
             }
         }
-        stage("Build All Service Docker Images") {
+        stage ('build-maven') {
             steps {
-                sh 'docker build -t vinaikumarp/api-gateway:v2.0.0 services/api-gateway'
-                sh 'docker build -t vinaikumarp/cart-service:v2.0.0 services/cart-service'
-                sh 'docker build -t vinaikumarp/catalog-service:v2.0.0 services/catalog-service'
-                sh 'docker build -t vinaikumarp/frontend:v2.0.0 services/frontend'
-                sh 'docker build -t vinaikumarp/inventory-service:v2.0.0 services/inventory-service'
-                sh 'docker build -t vinaikumarp/load-generator:v2.0.0 services/load-generator'
-                sh 'docker build -t vinaikumarp/order-service:v2.0.0 services/order-service'
-                sh 'docker build -t vinaikumarp/payment-service:v2.0.0 services/payment-service'
-                sh 'docker build -t vinaikumarp/shipping-service:v2.0.0 services/shipping-service'
+                sh '''
+                cd services/catalog-service
+                mvn clean install
+                
+                '''
             }
         }
-        stage("Push image to Docker Hub") {
+        stage ('build-nodejs') {
             steps {
-                script {
-                    withDockerRegistry(credentialsId: 'docker') {
-                        sh 'docker push vinaikumarp/api-gateway:v2.0.0'
-                        sh 'docker push vinaikumarp/cart-service:v2.0.0'
-                        sh 'docker push vinaikumarp/catalog-service:v2.0.0'
-                        sh 'docker push vinaikumarp/frontend:v2.0.0'
-                        sh 'docker push vinaikumarp/inventory-service:v2.0.0'
-                        sh 'docker push vinaikumarp/load-generator:v2.0.0'
-                        sh 'docker push vinaikumarp/order-service:v2.0.0'
-                        sh 'docker push vinaikumarp/payment-service:v2.0.0'
-                        sh 'docker push vinaikumarp/shipping-service:v2.0.0'
-                    }
-                }
+                sh '''
+                rm -rf node-store
+                mkdir node-store
+                for s in frontend api-gateway cart-service; do
+                  cd services/$s
+                  npm install
+                  npm run build --if-present
+                  mkdir -p ../../node-store/$s
+                  cp package.json ../../node-store/$s/
+                  cd ../..
+                done
+                '''
             }
         }
+        stage ('build-dotnet') {
+            steps {
+                sh '''
+                rm -rf dotnet-store
+                mkdir dotnet-store
+                cd services/inventory-service
+                dotnet publish -c Release -o out
+                cp -r out/. ../../dotnet-store/
+                
+                '''
+                
+            }
+        }
+        stage ('build -python') {
+            steps {
+                sh '''
+                rm -rf python-store
+                mkdir python-store
+                for s in order-service shipping-service; do
+                  pip3 install -r services/$s/requirements.txt
+                  mkdir -p python-store/$s
+                  cp services/$s/requirements.txt python-store/$s/
+                done
+                '''
+            }
+        }
+        stage ('build-ruby') {
+            steps {
+                sh '''
+                rm -rf ruby-store
+                mkdir ruby-store
+                cd services/payment-service
+                bundle config set --local path 'vendor/bundle'
+                bundle install
+                cp Gemfile Gemfile.lock ../../ruby-store/
+                '''
+            }
+        }
+        stage ('trivy') {
+        steps {
+        
     }
 }
+
