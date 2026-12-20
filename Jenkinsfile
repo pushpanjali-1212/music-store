@@ -44,13 +44,15 @@ node {
   stage('SCM') {
     checkout scm
   }
-  stage('SonarQube Analysis') {
-    def scannerHome = tool 'SonarScanner for .NET'
-    withSonarQubeEnv() {
-      sh 'export PATH="$PATH:/var/lib/jenkins/.dotnet/tools" && dotnet sonarscanner begin /k:"shop-inventory-service" /d:sonar.host.url=$SONAR_HOST_URL /d:sonar.token=$SONAR_AUTH_TOKEN'
+  stage('Inventory-dotnet') {
+    dir('services/inventory-service') {
+      withSonarQubeEnv() {
+        sh 'dotnet tool update dotnet-sonarscanner --tool-path $WORKSPACE/.sonar-tools'
+        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner begin /k:"inventory-dotnet-" /d:sonar.host.url=$SONAR_HOST_URL /d:sonar.token=$SONAR_AUTH_TOKEN'
         sh 'dotnet build'
-        sh 'export PATH="$PATH:/var/lib/jenkins/.dotnet/tools" && dotnet sonarscanner end /d:sonar.token=$SONAR_AUTH_TOKEN'
+        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner end /d:sonar.token=$SONAR_AUTH_TOKEN'
+      }
     }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
-  waitforQualityGate abortPipeline: true,credentialsId: 'sonar'
 }
