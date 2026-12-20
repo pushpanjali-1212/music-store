@@ -5,9 +5,10 @@ node {
   def scannerHome = tool 'SonarScanner';
   def mvn = tool 'mymaven';
   stage('SonarQube Analysis') {
-    withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=forntend-nodejs -Dsonar.sources=services/forntend"
-    }
+     def scannerHome = tool 'SonarScanner';
+      withSonarQubeEnv() {
+    sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs -Dsonar.sources=services/frontend"
+}
   }
   waitforQualityGate abortPipeline: true,credentialsId: 'sonar'
 }
