@@ -38,3 +38,4 @@ node {
   }
   waitforQualityGate abortPipeline: true,credentialsId: 'sonar'
 }
+}
