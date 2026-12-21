@@ -9,8 +9,15 @@ node {
             sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs -Dsonar.sources=services/frontend"
 
     }
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
-      waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+
+  stage('SonarQube Analysis') {
+    
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
+    }
+  }
 
 }
  
