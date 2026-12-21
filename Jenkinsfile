@@ -19,14 +19,12 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
-  stage('SonarQube Analysis') {
-    def scannerHome = tool 'SonarScanner';
+ stage('catalog-java') {
+   
     withSonarQubeEnv() {
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=catalog-nodejs -Dsonar.sources=services/catalog-service"
-    
+      sh "${mvn}/bin/mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=catalog-java -Dsonar.projectName='catalog-java' -Dsonar.sources=services/catalog-service"
+    }
   }
-  }
-
 
 }
  
