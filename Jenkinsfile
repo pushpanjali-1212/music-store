@@ -38,7 +38,9 @@ node {
       }
     }
 }
-
+stage ('qualitygates'){
+  steps {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   
 }
  
