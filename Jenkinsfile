@@ -71,5 +71,8 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=payment-ruby -Dsonar.sources=services/payment-service"
     }
 }
+  stage('payment-qualitygate') {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+  }
 }
 
