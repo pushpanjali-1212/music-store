@@ -10,6 +10,8 @@ node {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs -Dsonar.sources=services/frontend"
     }
+  }
+stage('inventory-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
@@ -17,6 +19,8 @@ node {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
     }
+  }
+stage('inventory-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
@@ -26,6 +30,8 @@ node {
         sh "${mvn}/bin/mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar -Dsonar.projectKey=catalog-java -Dsonar.projectName='catalog-java'"
       }
     }
+  }
+  stage('inventory-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
@@ -41,5 +47,11 @@ node {
 }
 stage('inventory-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+  }
+
+  stage('cart-nodejs') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=cart-nodejs -Dsonar.sources=services/cart-service"
+    }
   }
 }
