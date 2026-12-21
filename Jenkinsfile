@@ -63,23 +63,23 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=order-python -Dsonar.sources=services/order-service"
     }
   }
-   stage('order-qualitygate') {
+  stage('order-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
+
   stage('payment-ruby') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=payment-ruby -Dsonar.sources=services/payment-service"
     }
-}
+  }
   stage('payment-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
-}
 
-stage('shipping-python') {
-   
+  stage('shipping-python') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shipping-python -Dsonar.sources=services/shipping-service"
     }
   }
+  
 }
