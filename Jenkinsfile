@@ -37,7 +37,9 @@ node {
         sh 'dotnet build'
         sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner end /d:sonar.token=$SONAR_AUTH_TOKEN'
       }
-    }
+    }  
+}
+stage('inventory-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 }
