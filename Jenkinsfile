@@ -18,8 +18,8 @@ stage('frontend-qualitygate') {
   stage('api-gateway-nodejs') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
-    }
-  }
+    } 
+  } 
 stage('api-gateway-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
@@ -56,5 +56,11 @@ stage('inventory-qualitygate') {
   }
   stage('cart-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+  }
+}
+stage('order-python') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=order-python -Dsonar.sources=services/order-service"
+    }
   }
 }
