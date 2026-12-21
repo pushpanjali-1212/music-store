@@ -81,5 +81,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shipping-python -Dsonar.sources=services/shipping-service"
     }
   }
-  
+  stage('shipping-qualitygate') {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+  }
 }
