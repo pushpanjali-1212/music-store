@@ -28,5 +28,17 @@ node {
    waitforQualityGate abortPipeline: true,credentialsId: 'sonar'
   }
 
+  stage('inventory-dotnet') {
+    dir('services/inventory-service') {
+      withSonarQubeEnv() {
+        sh 'dotnet tool update dotnet-sonarscanner --tool-path $WORKSPACE/.sonar-tools'
+        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner begin /k:"inventory-dotnet" /d:sonar.host.url=$SONAR_HOST_URL /d:sonar.token=$SONAR_AUTH_TOKEN'
+        sh 'dotnet build'
+        sh '$WORKSPACE/.sonar-tools/dotnet-sonarscanner end /d:sonar.token=$SONAR_AUTH_TOKEN'
+      }
+    }
+}
+
+  
 }
  
