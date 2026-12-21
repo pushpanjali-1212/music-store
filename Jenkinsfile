@@ -63,4 +63,8 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=order-python -Dsonar.sources=services/order-service"
     }
   }
+   stage('order-qualitygate') {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
+  }
+  
 }
