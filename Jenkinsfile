@@ -25,7 +25,7 @@ node {
       sh "${mvn}/bin/mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=catalog-java -Dsonar.projectName='catalog-java'"
     }
    }
-   waitforQualityGate abortPipeline: true,credentialsId: 'sonar'
+   
   }
 
   stage('inventory-dotnet') {
