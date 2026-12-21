@@ -19,6 +19,14 @@ node {
     }
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
+  stage('SonarQube Analysis') {
+    def scannerHome = tool 'SonarScanner';
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=catalog-nodejs -Dsonar.sources=services/catalog-service"
+    
+  }
+  }
+
 
 }
  
