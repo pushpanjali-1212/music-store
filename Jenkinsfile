@@ -76,3 +76,10 @@ node {
   }
 }
 
+stage('shipping-python') {
+   
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=shipping-python -Dsonar.sources=services/shipping-service"
+    }
+  }
+}
