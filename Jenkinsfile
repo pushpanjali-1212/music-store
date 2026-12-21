@@ -66,5 +66,10 @@ node {
    stage('order-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
-  
+  stage('payment-ruby') {
+    withSonarQubeEnv() {
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=payment-ruby -Dsonar.sources=services/payment-service"
+    }
 }
+}
+
