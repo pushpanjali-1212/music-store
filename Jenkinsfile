@@ -12,7 +12,7 @@ node {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
-  stage('SonarQube Analysis') {
+  stage('api-gateway-nodejs') {
     
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
