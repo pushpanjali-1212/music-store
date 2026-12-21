@@ -11,7 +11,7 @@ node {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend-nodejs -Dsonar.sources=services/frontend"
     }
   }
-stage('inventory-qualitygate') {
+stage('frontend-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
@@ -20,7 +20,7 @@ stage('inventory-qualitygate') {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=api-gateway-nodejs -Dsonar.sources=services/api-gateway"
     }
   }
-stage('inventory-qualitygate') {
+stage('api-gateway-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
@@ -31,7 +31,7 @@ stage('inventory-qualitygate') {
       }
     }
   }
-  stage('inventory-qualitygate') {
+  stage('catalog-qualitygate') {
     waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 
@@ -53,5 +53,8 @@ stage('inventory-qualitygate') {
     withSonarQubeEnv() {
       sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=cart-nodejs -Dsonar.sources=services/cart-service"
     }
+  }
+  stage('cart-qualitygate') {
+    waitForQualityGate abortPipeline: true, credentialsId: 'sonar'
   }
 }
